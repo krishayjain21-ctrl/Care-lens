@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private Care Lens user account metadata stored strictly under the authenticated user's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID matching document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Optional verified E.164 phone number for phone sign-in users.",
+          "maxLength": 24
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display label.",
+          "maxLength": 60
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "ar", "hi", "ur", "ml"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Metadata for a saved Care Lens conversation thread owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "preview": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "ar", "hi", "ur", "ml"]
+        },
+        "profileId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "preview", "language", "profileId", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a user-owned conversation thread (never stores raw image bytes).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "hasImage": {
+          "type": "boolean"
+        },
+        "imageFileName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "clientTimestamp": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "structured": {
+          "type": "object",
+          "description": "Optional structured Gemini educational response object (no image data)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "role", "text", "hasImage", "clientTimestamp", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile isolated per authenticated UID."
+    },
+    "/users/{userId}/threads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Saved conversation thread headers belonging strictly to userId."
+    },
+    "/users/{userId}/threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Individual chat messages stored in a bounded subcollection under each user thread."
+    }
+  }
+}

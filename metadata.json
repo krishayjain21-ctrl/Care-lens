@@ -1,0 +1,6 @@
+{
+  "name": "Care Lens",
+  "description": "An intelligent, responsible AI health information companion created for Dubai Chambers by Krishay, Taksh, and Vihaan. Understand symptoms, explore visual context, learn the science of health, and navigate Dubai-aware wellness safely.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
